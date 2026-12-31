@@ -232,6 +232,17 @@ pub const DEVICE_MAGEGEE_MKSTAR61: DeviceSpec = DeviceSpec {
     ..DEVICE_BASE_SH68F90
 };
 
+pub const DEVICE_MARVO_KG959G: DeviceSpec = DeviceSpec {
+    vendor_id: 0x258a,
+    product_id: 0x0016,
+    reboot: false,
+    isp_transform: Some(IspTransform {
+        read: bootloader_571ea8b3_read,
+        write: bootloader_571ea8b3_write,
+    }),
+    ..DEVICE_BASE_SH68F89
+};
+
 pub const DEVICE_NUPHY_AIR60: DeviceSpec = DeviceSpec {
     vendor_id: 0x05ac,
     product_id: 0x024f,
@@ -444,6 +455,7 @@ pub static DEVICES: Map<&'static str, DeviceSpec> = phf_map! {
     "leobog-hi75c-pro" => DEVICE_LEOBOG_HI75C_PRO,
     "machenike-k500-b61" => DEVICE_MACHENIKE_K500_B61,
     "magegee-mkstar61" => DEVICE_MAGEGEE_MKSTAR61,
+    "marvo-kg959g" => DEVICE_MARVO_KG959G,
     "nuphy-air60" => DEVICE_NUPHY_AIR60,
     "nuphy-air75" => DEVICE_NUPHY_AIR60, // same as nuphy-air60
     "nuphy-air96" => DEVICE_NUPHY_AIR60, // same as nuphy-air60
