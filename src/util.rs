@@ -47,6 +47,9 @@ const BOOTLOADER_ISP_REPORT: [u8; 25] = [
     0x02, 0x75, 0x08, 0x96, 0x01, 0x08, 0xb1, 0x02, 0xc0,
 ];
 
+/// Ends the image of an [SMK bootloader](https://github.com/karstx/smk/blob/master/docs/bootloader.md), which shares neither stock signature.
+const SMK_BOOTLOADER_MARKER: [u8; 4] = *b"SMKB";
+
 const BOOTLOADER_CHECK_CAUSES: &str = "the platform's firmware_size may be wrong (the read started at the wrong address), its bootloader_size may be wrong, or this device may need an isp_transform that its DeviceSpec does not declare";
 
 #[derive(Debug, Clone, PartialEq, Error)]
@@ -65,8 +68,12 @@ pub enum BootloaderCheckError {
     MissingISPReport,
 }
 
-/// Sanity-checks a bootloader read against two fixed signatures; says nothing about the pages between them.
+/// Sanity-checks a bootloader read against the SMK marker or the two stock signatures; says nothing about the pages between them.
 pub fn check_bootloader(bootloader: &[u8]) -> Result<(), BootloaderCheckError> {
+    if bootloader.ends_with(&SMK_BOOTLOADER_MARKER) {
+        return Ok(());
+    }
+
     if !bootloader.starts_with(&BOOTLOADER_PROLOGUE) {
         let end = BOOTLOADER_PROLOGUE.len().min(bootloader.len());
         return Err(BootloaderCheckError::MissingPrologue {
@@ -236,6 +243,30 @@ fn test_check_bootloader_short_region() {
         check_bootloader(&[0xc2, 0xaf]),
         Err(BootloaderCheckError::MissingPrologue {
             actual: vec![0xc2, 0xaf]
+        })
+    );
+}
+
+#[cfg(test)]
+fn fake_smk_bootloader() -> Vec<u8> {
+    let mut blob = vec![0u8; 4096];
+    blob[..3].copy_from_slice(&[0x02, 0xf0, 0x4c]);
+    blob[4090..].copy_from_slice(&[0x00, 0x01, b'S', b'M', b'K', b'B']);
+    blob
+}
+
+#[test]
+fn test_check_bootloader_smk() {
+    assert!(check_bootloader(&fake_smk_bootloader()).is_ok());
+}
+
+#[test]
+fn test_check_bootloader_smk_truncated() {
+    let blob = fake_smk_bootloader();
+    assert_eq!(
+        check_bootloader(&blob[..4095]),
+        Err(BootloaderCheckError::MissingPrologue {
+            actual: vec![0x02, 0xf0, 0x4c, 0x00, 0x00]
         })
     );
 }

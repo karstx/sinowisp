@@ -149,6 +149,8 @@ sinowisp write \
 | 6dac0d2288f2a3d83b5703d979c114ec | SH68F902A          | 3072 | ok       | ?        | ?     | `2d169670` relinked to a 0x3000 base                                        |
 | f7e71254659953fd1d139b815fd9880b | SH68F903A          | 4096 | ?        | ?        | ok    |                                                                             |
 
+The [SMK bootloader](https://github.com/karstx/smk/blob/master/docs/bootloader.md) speaks the same protocol and is driven with the same device presets. Its image differs per board, so it has no MD5 here; it is recognised by the `SMKB` marker that ends it.
+
 ## Prerequisites
 
 ### Linux
