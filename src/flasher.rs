@@ -6,7 +6,7 @@ use std::{thread, time::Duration};
 
 use hidra::MaybeFuture;
 use indicatif::ProgressBar;
-use log::{debug, error, warn};
+use log::{debug, error};
 use sinowisp::{
     check_bootloader, is_expected_error, verify, ISPDevice, ISPError, ReadSection, Transport,
 };
@@ -45,7 +45,7 @@ pub fn read_cycle<T: Transport>(
         ReadSection::Full => firmware.get(spec.platform.firmware_size..),
     };
     if let Some(Err(err)) = bootloader.map(check_bootloader) {
-        warn!("{err}");
+        eprintln!("Warning: {err}");
     }
 
     if spec.reboot {
